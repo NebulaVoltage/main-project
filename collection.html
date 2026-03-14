@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collection | Epoch</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+    <style>
+        body { font-family: 'Lato', sans-serif; }
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+
+        .product-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            background: #f9f9f9;
+            padding: 1rem;
+        }
+
+        .product-card-body { padding: 1.2rem; }
+
+        .product-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .product-card .price {
+            color: #8a6e00;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Search bar styling */
+        #searchWrapper {
+            max-width: 560px;
+            margin: 0 auto 2rem;
+        }
+
+        #searchInput {
+            border: 2px solid #ccc;
+            border-radius: 4px 0 0 4px;
+            padding: 0.55rem 1rem;
+            font-size: 1rem;
+            font-family: 'Lato', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        #searchInput:focus { border-color: #b8960c; }
+
+        #searchBtn {
+            border-radius: 0 4px 4px 0;
+            background: #b8960c;
+            border: 2px solid #b8960c;
+            color: #fff;
+            padding: 0 1.2rem;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        #searchBtn:hover { background: #8a6e00; border-color: #8a6e00; }
+
+        /* "No results" message */
+        #noResults {
+            display: none;
+            text-align: center;
+            color: #888;
+            padding: 2rem 0;
+            font-style: italic;
+        }
+
+        /* Highlight matched text in search */
+        mark {
+            background: #fff3b8;
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold" href="index.html">Epoch</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="collection.html">Collection</a></li>
+                    <li class="nav-item"><a class="nav-link" href="heritage.html">Heritage</a></li>
+                    <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+                </ul>
+                <a href="checkout.html" class="btn btn-outline-light btn-sm ms-2">
+                    <i class="bi bi-cart3"></i> Cart (<span class="cart-count">0</span>)
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="page-header">
+            <h1>The Collection</h1>
+            <p class="section-subtitle">Exquisite timepieces designed for connoisseurs.</p>
+        </section>
+
+        <section class="container-section">
+
+            <!--
+                SEARCH BAR
+                ============================================================
+                How it works (JavaScript below):
+                1. User types in the input box
+                2. The 'input' event fires on every keystroke
+                3. JS reads the typed text, converts to lowercase
+                4. Loops through each .product-card
+                5. Reads the h3 (watch name) inside each card
+                6. If the name includes the search text → show the card
+                   If not → hide it using style.display = 'none'
+                ============================================================
+            -->
+            <div id="searchWrapper">
+                <div class="input-group" id="search">
+                    <input
+                        type="text"
+                        id="searchInput"
+                        class="form-control"
+                        placeholder="&#128269; Search watches e.g. Chronos, Aviator..."
+                        autocomplete="off">
+                    <button id="searchBtn" type="button" onclick="clearSearch()">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                <p id="resultCount" style="font-size:0.85rem; color:#888; margin-top:0.4rem; text-align:center;"></p>
+            </div>
+
+            <!-- Product grid -->
+            <div class="row g-4" id="productGrid">
+
+                <div class="col-12 col-sm-6 col-md-4 product-item">
+                    <div class="product-card">
+                        <img src="assets/epoch_hero_watch_1773132912599.png" alt="The Noir Edition">
+                        <div class="product-card-body">
+                            <h3 class="product-name">The Noir Edition</h3>
+                            <p class="price">₹4,50,000</p>
+                            <div class="d-flex gap-2">
+                                <a href="product.html?id=noir" class="btn btn-outline-dark flex-fill">Details</a>
+                                <button class="btn btn-primary flex-fill add-to-cart-btn" data-product="The Noir Edition">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-md-4 product-item">
+                    <div class="product-card">
+                        <img src="assets/epoch_watch_gold_1773132935691.png" alt="The Aurelius">
+                        <div class="product-card-body">
+                            <h3 class="product-name">The Aurelius</h3>
+                            <p class="price">₹6,80,000</p>
+                            <div class="d-flex gap-2">
+                                <a href="product.html?id=aurelius" class="btn btn-outline-dark flex-fill">Details</a>
+                                <button class="btn btn-primary flex-fill add-to-cart-btn" data-product="The Aurelius">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-md-4 product-item">
+                    <div class="product-card">
+                        <img src="assets/epoch_watch_silver_1773132952289.png" alt="The Oceanic">
+                        <div class="product-card-body">
+                            <h3 class="product-name">The Oceanic</h3>
+                            <p class="price">₹4,00,000</p>
+                            <div class="d-flex gap-2">
+                                <a href="product.html?id=oceanic" class="btn btn-outline-dark flex-fill">Details</a>
+                                <button class="btn btn-primary flex-fill add-to-cart-btn" data-product="The Oceanic">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-md-4 product-item">
+                    <div class="product-card">
+                        <img src="assets/epoch_watch_chronos_1773137723979.png" alt="The Chronos">
+                        <div class="product-card-body">
+                            <h3 class="product-name">The Chronos</h3>
+                            <p class="price">₹5,20,000</p>
+                            <div class="d-flex gap-2">
+                                <a href="product.html?id=chronos" class="btn btn-outline-dark flex-fill">Details</a>
+                                <button class="btn btn-primary flex-fill add-to-cart-btn" data-product="The Chronos">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-md-4 product-item">
+                    <div class="product-card">
+                        <img src="assets/epoch_watch_minimalist_1773137742358.png" alt="The Minimalist">
+                        <div class="product-card-body">
+                            <h3 class="product-name">The Minimalist</h3>
+                            <p class="price">₹3,50,000</p>
+                            <div class="d-flex gap-2">
+                                <a href="product.html?id=minimalist" class="btn btn-outline-dark flex-fill">Details</a>
+                                <button class="btn btn-primary flex-fill add-to-cart-btn" data-product="The Minimalist">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-md-4 product-item">
+                    <div class="product-card">
+                        <img src="assets/epoch_watch_aviator_1773137761788.png" alt="The Aviator">
+                        <div class="product-card-body">
+                            <h3 class="product-name">The Aviator</h3>
+                            <p class="price">₹4,80,000</p>
+                            <div class="d-flex gap-2">
+                                <a href="product.html?id=aviator" class="btn btn-outline-dark flex-fill">Details</a>
+                                <button class="btn btn-primary flex-fill add-to-cart-btn" data-product="The Aviator">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- end #productGrid -->
+
+            <!-- Shown when no watch matches the search -->
+            <p id="noResults">No watches match your search. Try a different name.</p>
+
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-col">
+                <a href="index.html" class="navbar-brand text-white mb-2 d-block">Epoch</a>
+                <p style="color:#aaa; font-size:0.85rem;">Timeless Elegance, Every Second.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Explore</h4>
+                <ul>
+                    <li><a href="collection.html">All Watches</a></li>
+                    <li><a href="collection.html">New Arrivals</a></li>
+                    <li><a href="heritage.html">Our Heritage</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Client Care</h4>
+                <ul>
+                    <li><a href="contact.html">Contact Us</a></li>
+                    <li><a href="contact.html">Service &amp; Repair</a></li>
+                    <li><a href="contact.html">Warranty</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Epoch Luxury Watches. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /*
+         * LIVE SEARCH — filters watch cards as the user types
+         * =====================================================
+         * Concepts used:
+         *   - addEventListener('input', ...)  → fires on every keystroke
+         *   - toLowerCase()                   → makes search case-insensitive
+         *   - querySelectorAll()              → get all product items
+         *   - textContent                     → read the watch name text
+         *   - includes()                      → check if name contains the query
+         *   - style.display                   → show ('') or hide ('none') each card
+         */
+        var searchInput = document.getElementById('searchInput');
+        var productItems = document.querySelectorAll('.product-item');
+        var noResults = document.getElementById('noResults');
+        var resultCount = document.getElementById('resultCount');
+
+        searchInput.addEventListener('input', function () {
+            var query = this.value.toLowerCase().trim(); // what the user typed
+            var visible = 0; // counter for how many cards are showing
+
+            productItems.forEach(function (item) {
+                var name = item.querySelector('.product-name').textContent.toLowerCase();
+
+                if (name.includes(query)) {
+                    item.style.display = '';   // show this card
+                    visible++;
+                } else {
+                    item.style.display = 'none'; // hide this card
+                }
+            });
+
+            // Show "no results" message if nothing matched
+            noResults.style.display = (visible === 0) ? 'block' : 'none';
+
+            // Show a count only when the user is actively searching
+            if (query.length > 0) {
+                resultCount.textContent = visible + ' watch' + (visible !== 1 ? 'es' : '') + ' found';
+            } else {
+                resultCount.textContent = '';
+            }
+        });
+
+        // Clear button — resets the search and shows all cards again
+        function clearSearch() {
+            searchInput.value = '';
+            productItems.forEach(function (item) { item.style.display = ''; });
+            noResults.style.display = 'none';
+            resultCount.textContent = '';
+            searchInput.focus();
+        }
+
+        // If user arrived via the search icon on index.html (#search in URL),
+        // automatically focus the search input
+        if (window.location.hash === '#search') {
+            searchInput.focus();
+            searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    </script>
+</body>
+
+</html>
